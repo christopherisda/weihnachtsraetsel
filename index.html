@@ -30,7 +30,18 @@ ul{list-style:none;margin:0;padding:1rem;background:var(--snow);color:var(--nigh
 .gift{width:11rem;margin:0 auto;overflow:visible}
 .lid{transition:transform .8s}
 .rib,.bow,.star{transition:opacity .8s,transform .8s,fill .5s}
-.s1 .rib,.s2 .bow{opacity:0;transform:translateY(30px)}
+.s1 .r1,.s2 .r2,.s3 .r3{opacity:0;transform:translateY(40px)}
+.rib{transition-duration:1.1s}
+.open .lid{transition-delay:1s}
+#intro{position:fixed;inset:0;z-index:20;border:0;width:100%;height:100%;padding:16px;cursor:pointer;background:radial-gradient(circle,#1f3d63,#0d1b33 75%);color:#f4f7fb;font:700 1.8rem 'Mountains of Christmas',Georgia,cursive;display:grid;place-content:center;justify-items:center;gap:1.5rem;transition:opacity .7s 1.5s}
+#intro svg{width:min(80vw,60vh);overflow:visible}
+#intro .top{transition:transform 1s cubic-bezier(.5,-.4,.7,1),opacity .6s .5s}
+#intro .light{transform-origin:80px 60px;transform:scale(0);transition:transform 1.3s .5s ease-in}
+#intro span{transition:opacity .3s}
+#intro.go-open{opacity:0;pointer-events:none}
+#intro.go-open .top{transform:translate(60px,-190px) rotate(35deg);opacity:0}
+#intro.go-open .light{transform:scale(14)}
+#intro.go-open span{opacity:0}
 .stars{display:flex;justify-content:center;gap:.8rem}
 .star{width:30px;fill:#ffffff26}.star.on{fill:var(--gold)}
 .stage{display:grid;gap:1.2rem}
@@ -51,11 +62,20 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
-<main>
+<button id="intro"><svg viewBox="0 0 160 130" aria-hidden="true">
+<rect x="30" y="55" width="100" height="70" rx="4" fill="#b3262e"/><rect x="72" y="55" width="16" height="70" fill="#f0c55c"/>
+<circle class="light" cx="80" cy="60" r="22" fill="#fff3c4"/>
+<g class="top"><rect x="22" y="38" width="116" height="22" rx="4" fill="#cf333c"/><rect x="72" y="38" width="16" height="22" fill="#f0c55c"/><path d="M80 38C55 5 35 30 80 38C125 30 105 5 80 38Z" fill="none" stroke="#f0c55c" stroke-width="7"/></g>
+</svg><span>Tippe zum Öffnen</span></button>
+<main inert>
 <h1>Das Weihnachtsrätsel</h1>
-<svg class="gift" id="gift" viewBox="0 0 160 130" role="img" aria-label="Geschenk">
-<rect x="30" y="55" width="100" height="70" rx="4" fill="#b3262e"/><rect class="rib" x="72" y="55" width="16" height="70" fill="#f0c55c"/>
-<g class="lid"><rect x="22" y="38" width="116" height="22" rx="4" fill="#cf333c"/><rect class="rib" x="72" y="38" width="16" height="22" fill="#f0c55c"/><path class="bow" d="M80 38C55 5 35 30 80 38C125 30 105 5 80 38Z" fill="none" stroke="#f0c55c" stroke-width="7"/></g>
+<svg class="gift" id="gift" viewBox="0 0 160 130" role="img" aria-label="Geschenk mit drei Bändern">
+<clipPath id="box"><rect x="30" y="60" width="100" height="65"/></clipPath>
+<rect x="30" y="55" width="100" height="70" rx="4" fill="#b3262e"/>
+<g class="rib r3"><path clip-path="url(#box)" d="M26 128L134 56" stroke="#f4f7fb" stroke-width="11"/></g>
+<g class="rib r2"><rect x="30" y="86" width="100" height="13" fill="#4fa57a"/></g>
+<g class="rib r1"><rect x="72" y="60" width="16" height="65" fill="#f0c55c"/></g>
+<g class="lid"><rect x="22" y="38" width="116" height="22" rx="4" fill="#cf333c"/><rect x="72" y="38" width="16" height="22" fill="#f0c55c"/><path d="M80 38C55 5 35 30 80 38C125 30 105 5 80 38Z" fill="none" stroke="#f0c55c" stroke-width="7"/></g>
 </svg>
 <div class="stars" aria-label="Fortschritt"><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg></div>
 <div class="stage" id="start"><p>Hinter diesem Geschenk warten drei Rätsel. An welchem Tag im Monat hast du Geburtstag?</p><form id="who"><input id="day" inputmode="numeric" maxlength="2" placeholder="TT" autocomplete="off" aria-label="Geburtstag, nur der Tag"><button class="act">Los geht’s</button></form></div>
@@ -65,17 +85,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <p>Die Turmuhr blieb am Nachmittag stehen. Du siehst sie nur im Spiegelbild einer Christbaumkugel. Wie spät ist es wirklich? Gib vier Ziffern im 24-Stunden-Format ein.</p>
 <svg class="clock" id="clock" viewBox="0 0 100 100" role="img"></svg></div>
 <form id="f" hidden><input id="a" autocomplete="off" spellcheck="false" aria-label="Deine Lösung"><button class="act">Lösen</button></form>
-<div class="stage" id="s3" hidden><p><strong>Der Deckel: das Glockenspiel</strong></p><p>Läute die vier Glocken in der richtigen Reihenfolge.</p>
+<div class="stage" id="s3" hidden><p><strong>Drittes Band: das Glockenspiel</strong></p><p>Läute die vier Glocken in der richtigen Reihenfolge.</p>
 <ul id="clues"></ul><div class="bells" id="bells"></div><div class="slots" id="slots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
 <p id="msg" role="status"></p>
 <button class="link" id="hint" hidden>Tipp anzeigen</button>
-<div id="done" hidden><h1>Frohe Weihnachten!</h1><p id="greet" style="margin-block:.8rem 1.2rem"></p><a class="go" id="go" target="_blank" rel="noopener">Geschenk auspacken</a></div>
+<div id="done" hidden><h1>Frohe Weihnachten!</h1><p id="greet" style="margin-block:.8rem 1.2rem"></p><a class="go" id="go" target="_blank" rel="noopener">Einen Schritt näher</a></div>
 <svg class="trees" viewBox="0 0 400 90" aria-hidden="true"><g fill="#1f5c43"><path d="M40 5L70 45H55L80 80H0L25 45H10Z"/><path d="M110 30L135 60H124L142 80H78L96 60H85Z"/><path d="M290 30L315 60H304L322 80H258L276 60H265Z"/><path d="M360 5L390 45H375L400 80H320L345 45H330Z"/></g><path d="M0 80Q100 68 200 80T400 78V90H0Z" fill="#f4f7fb"/></svg>
 </main>
 <script>
 // HIER eintragen: Geburtstag (nur der Tag), Gruß und Geschenklink je Person.
 // wort = Lösung Stufe 1, zeit = Uhrzeit Stufe 2, glocken = Reihenfolge Stufe 3
-const GRUSS = "Schön, dass es dich gibt. Dein Geschenk wartet schon.";
+const GRUSS = "Schön, dass es dich gibt. Hier kommst du deinem Geschenk einen Schritt näher.";
 const LINK = "https://example.com";
 const PERSONEN = [
   {tag:3, wort:"STERN", zeit:"1445", glocken:["Eisen","Kupfer","Silber","Gold"], gruss:GRUSS, link:LINK},
@@ -123,6 +143,7 @@ function show(n){
   ["s1","s2","s3"].forEach((id,i)=>$(id).hidden=i!==n-1);
   $("f").hidden=n===3; $("hint").hidden=false; $("a").value=""; $("a").inputMode=n===2?"numeric":"text";
   $("msg").textContent="";
+  $("gift").classList.toggle("s3",n>3); scrollTo({top:0,behavior:"smooth"});
   document.querySelectorAll(".star").forEach((el,i)=>el.classList.toggle("on",i<n-1));
   $("gift").classList.toggle("s1",n>1); $("gift").classList.toggle("s2",n>2);
 }
@@ -148,6 +169,12 @@ $("f").onsubmit=e=>{
 };
 $("hint").onclick=()=>{
   $("msg").textContent=[`Tipp: Aus ${shift(P.wort)[0]} wird ${P.wort[0]}.`,"Tipp: Spiegle das Bild in Gedanken: Links und rechts sind vertauscht.",`Tipp: Die ${P.glocken[2]}- und die ${P.glocken[3]}glocke gehören zusammen.`][stage-1];
+};
+$("intro").onclick=()=>{
+  [523,659,784].forEach((f,i)=>setTimeout(()=>sound(f),i*180));
+  $("intro").classList.add("go-open");
+  const fast=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(()=>{$("intro").remove(); document.querySelector("main").inert=false;},fast?0:2300);
 };
 const c=$("snow"),x=c.getContext("2d");
 const flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2,v:.0004+Math.random()*.0009}));
