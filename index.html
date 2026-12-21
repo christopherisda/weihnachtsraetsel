@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Das Weihnachtsrätsel</title>
+<meta name="claude:search" content="Weihnachtliches Escape-Room-Rätsel für sechs Personen in drei Stufen: verschlüsselter Zettel, Turmuhr und Glocken. Ein Geschenk zeigt den Fortschritt.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lora&display=swap">
+<style>
+/* Layout: eine Spalte, Titel, Hinweise, vier Glocken, Geschenk */
+:root{color-scheme:dark;--night:#0d1b33;--glow:#1f3d63;--snow:#f4f7fb;--red:#b3262e;--pine:#1f5c43;--gold:#f0c55c}
+body{background:radial-gradient(circle at 50% 0,var(--glow),var(--night) 65%) var(--night);color:var(--snow);font:17px/1.55 Lora,Georgia,serif;min-height:100vh}
+main{position:relative;max-width:30rem;margin:0 auto;padding-block:2rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:1.3rem;text-align:center}
+h1{font:700 2.4rem/1.15 'Mountains of Christmas',Georgia,cursive;color:var(--gold);margin:0;text-wrap:balance}
+p{margin:0}
+ul{list-style:none;margin:0;padding:1rem;background:var(--snow);color:var(--night);border:3px solid var(--red);border-radius:12px;display:grid;gap:.3rem}
+.bells{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.bells button{background:none;border:1px solid #ffffff30;border-radius:10px;color:var(--snow);font:inherit;font-size:.95rem;padding:.6rem 0;cursor:pointer}
+.bells svg{width:80%;display:block;margin:0 auto;transform-origin:50% 8%}
+.bells .ring svg{animation:r .6s}
+@keyframes r{25%{transform:rotate(18deg)}60%{transform:rotate(-14deg)}}
+.slots{display:flex;justify-content:center;gap:.7rem}
+.slots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold)}
+.slots i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.link,.small{font:inherit;color:var(--snow);background:none;border:0;text-decoration:underline;cursor:pointer}
+.go{display:inline-block;background:var(--red);color:var(--snow);padding:.8rem 1.5rem;border-radius:8px;text-decoration:none;border:1px solid var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gift{width:11rem;margin:0 auto;overflow:visible}
+.lid{transition:transform .8s}
+.rib,.bow,.star{transition:opacity .8s,transform .8s,fill .5s}
+.s1 .rib,.s2 .bow{opacity:0;transform:translateY(30px)}
+.stars{display:flex;justify-content:center;gap:.8rem}
+.star{width:30px;fill:#ffffff26}.star.on{fill:var(--gold)}
+.stage{display:grid;gap:1.2rem}
+.note{background:var(--snow);color:var(--night);border:3px solid var(--red);border-radius:12px;padding:1.2rem 1rem}
+.code{font:700 2.2rem ui-monospace,monospace;letter-spacing:.25em;margin-bottom:.6rem}
+.clock{width:12rem;margin:0 auto}
+form{display:grid;gap:.6rem}
+input,.act{font:inherit;box-sizing:border-box;width:100%;padding:.7rem;border-radius:8px;text-align:center}
+input{background:var(--night);color:var(--snow);border:1px solid var(--gold);text-transform:uppercase}
+.act{background:var(--gold);color:var(--night);border:0;cursor:pointer}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.open .lid{transform:translate(12px,-42px) rotate(12deg)}
+.trees{width:100%;display:block}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){canvas{display:none}.bells .ring svg{animation:none}.lid{transition:none}}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<h1>Das Weihnachtsrätsel</h1>
+<svg class="gift" id="gift" viewBox="0 0 160 130" role="img" aria-label="Geschenk">
+<rect x="30" y="55" width="100" height="70" rx="4" fill="#b3262e"/><rect class="rib" x="72" y="55" width="16" height="70" fill="#f0c55c"/>
+<g class="lid"><rect x="22" y="38" width="116" height="22" rx="4" fill="#cf333c"/><rect class="rib" x="72" y="38" width="16" height="22" fill="#f0c55c"/><path class="bow" d="M80 38C55 5 35 30 80 38C125 30 105 5 80 38Z" fill="none" stroke="#f0c55c" stroke-width="7"/></g>
+</svg>
+<div class="stars" aria-label="Fortschritt"><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg></div>
+<div class="stage" id="start"><p>Hinter diesem Geschenk warten drei Rätsel. An welchem Tag im Monat hast du Geburtstag?</p><form id="who"><input id="day" inputmode="numeric" maxlength="2" placeholder="TT" autocomplete="off" aria-label="Geburtstag, nur der Tag"><button class="act">Los geht’s</button></form></div>
+<div class="stage" id="s1" hidden><p><strong>Erstes Band: der Zettel des Nachtwächters</strong></p>
+<div class="note"><div class="code" id="code"></div><p>„Meine Buchstaben sind vorausgeeilt. Schicke jeden so viele Schritte im Alphabet zurück, wie ein Dreirad Räder hat.“</p></div></div>
+<div class="stage" id="s2" hidden><p><strong>Zweites Band: die stehengebliebene Uhr</strong></p>
+<p>Die Turmuhr blieb am Nachmittag stehen. Du siehst sie nur im Spiegelbild einer Christbaumkugel. Wie spät ist es wirklich? Gib vier Ziffern im 24-Stunden-Format ein.</p>
+<svg class="clock" id="clock" viewBox="0 0 100 100" role="img"></svg></div>
+<form id="f" hidden><input id="a" autocomplete="off" spellcheck="false" aria-label="Deine Lösung"><button class="act">Lösen</button></form>
+<div class="stage" id="s3" hidden><p><strong>Der Deckel: das Glockenspiel</strong></p><p>Läute die vier Glocken in der richtigen Reihenfolge.</p>
+<ul id="clues"></ul><div class="bells" id="bells"></div><div class="slots" id="slots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<p id="msg" role="status"></p>
+<button class="link" id="hint" hidden>Tipp anzeigen</button>
+<div id="done" hidden><h1>Frohe Weihnachten!</h1><p id="greet" style="margin-block:.8rem 1.2rem"></p><a class="go" id="go" target="_blank" rel="noopener">Geschenk auspacken</a></div>
+<svg class="trees" viewBox="0 0 400 90" aria-hidden="true"><g fill="#1f5c43"><path d="M40 5L70 45H55L80 80H0L25 45H10Z"/><path d="M110 30L135 60H124L142 80H78L96 60H85Z"/><path d="M290 30L315 60H304L322 80H258L276 60H265Z"/><path d="M360 5L390 45H375L400 80H320L345 45H330Z"/></g><path d="M0 80Q100 68 200 80T400 78V90H0Z" fill="#f4f7fb"/></svg>
+</main>
+<script>
+// HIER eintragen: Geburtstag (nur der Tag), Gruß und Geschenklink je Person.
+// wort = Lösung Stufe 1, zeit = Uhrzeit Stufe 2, glocken = Reihenfolge Stufe 3
+const GRUSS = "Schön, dass es dich gibt. Dein Geschenk wartet schon.";
+const LINK = "https://example.com";
+const PERSONEN = [
+  {tag:3, wort:"STERN", zeit:"1445", glocken:["Eisen","Kupfer","Silber","Gold"], gruss:GRUSS, link:LINK},
+  {tag:5, wort:"KERZE", zeit:"1415", glocken:["Gold","Eisen","Kupfer","Silber"], gruss:GRUSS, link:LINK},
+  {tag:7, wort:"ENGEL", zeit:"1530", glocken:["Silber","Gold","Eisen","Kupfer"], gruss:GRUSS, link:LINK},
+  {tag:15, wort:"TANNE", zeit:"1645", glocken:["Kupfer","Silber","Gold","Eisen"], gruss:GRUSS, link:LINK},
+  {tag:17, wort:"NACHT", zeit:"1315", glocken:["Gold","Silber","Kupfer","Eisen"], gruss:GRUSS, link:LINK},
+  {tag:23, wort:"STROH", zeit:"1330", glocken:["Eisen","Gold","Kupfer","Silber"], gruss:GRUSS, link:LINK}
+];
+const $ = id => document.getElementById(id);
+const BELLS = [["Gold","#f0c55c",523],["Silber","#cfd8e3",659],["Kupfer","#c9774a",440],["Eisen","#7d8694",330]];
+let tried = [], audio;
+function sound(f){
+  try{ audio = audio || new AudioContext(); const t = audio.currentTime;
+    [1,2.76].forEach((m,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(i?.05:.2,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.5);});
+  }catch(e){}
+}
+const dots = () => [...$("slots").children].forEach((d,i)=>d.classList.toggle("on",i<tried.length));
+BELLS.forEach(([name,color,freq])=>{
+  const b=document.createElement("button");
+  b.innerHTML=`<svg viewBox="0 0 60 66" aria-hidden="true"><circle cx="30" cy="6" r="5" fill="none" stroke="${color}" stroke-width="3"/><path d="M30 10C14 10 15 32 4 52H56C45 32 46 10 30 10Z" fill="${color}"/><circle cx="30" cy="58" r="6" fill="${color}"/></svg>${name}`;
+  b.onclick=()=>{
+    sound(freq); b.classList.remove("ring"); void b.offsetWidth; b.classList.add("ring");
+    if(tried.length===4) tried=[];
+    tried.push(name); dots(); $("msg").textContent=name+" läutet.";
+    if(tried.length<4) return;
+    if(tried.join()===P.glocken.join()){
+      finish();
+    } else $("msg").textContent="Das klingt noch schief. Versuch es noch einmal.";
+  };
+  $("bells").append(b);
+});
+let P, stage = 0;
+const shift = w => [...w].map(c => String.fromCharCode((c.charCodeAt(0)-65+3)%26+65)).join("");
+function clock(t){
+  const h=+t.slice(0,2)%12, m=+t.slice(2);
+  const hand=(deg,len,w)=>`<line x1="50" y1="50" x2="${50+len*Math.sin(deg*Math.PI/180)}" y2="${50-len*Math.cos(deg*Math.PI/180)}" stroke="#0d1b33" stroke-width="${w}" stroke-linecap="round"/>`;
+  let out='<circle cx="50" cy="50" r="47" fill="#f4f7fb" stroke="#f0c55c" stroke-width="5"/>';
+  for(let n=1;n<=12;n++){const r=n*Math.PI/6, i=n===12?32:39; out+=`<line x1="${50+i*Math.sin(r)}" y1="${50-i*Math.cos(r)}" x2="${50+43*Math.sin(r)}" y2="${50-43*Math.cos(r)}" stroke="${n===12?"#b3262e":"#0d1b33"}" stroke-width="${n===12?4:2}"/>`;}
+  // Spiegelbild: Winkel umgedreht
+  return out+hand(-(h*30+m/2),21,5)+hand(-m*6,30,2.5)+'<circle cx="50" cy="50" r="3" fill="#b3262e"/>';
+}
+function show(n){
+  stage=n; $("start").hidden=true;
+  ["s1","s2","s3"].forEach((id,i)=>$(id).hidden=i!==n-1);
+  $("f").hidden=n===3; $("hint").hidden=false; $("a").value=""; $("a").inputMode=n===2?"numeric":"text";
+  $("msg").textContent="";
+  document.querySelectorAll(".star").forEach((el,i)=>el.classList.toggle("on",i<n-1));
+  $("gift").classList.toggle("s1",n>1); $("gift").classList.toggle("s2",n>2);
+}
+function finish(){
+  show(4); $("f").hidden=true; $("hint").hidden=true; $("gift").classList.add("open");
+  $("greet").textContent=P.gruss; $("go").href=P.link; $("done").hidden=false;
+}
+$("who").onsubmit=e=>{
+  e.preventDefault();
+  const p=PERSONEN.find(x=>x.tag===Number($("day").value));
+  if(!p){ $("msg").textContent="Diesen Tag kenne ich nicht. Gib nur den Tag ein, zum Beispiel 09."; return; }
+    P=p; $("code").textContent=shift(p.wort); $("clock").innerHTML=clock(p.zeit);
+    $("clock").setAttribute("aria-label","Gespiegelte Turmuhr ohne Ziffern");
+    const [w,x_,y,z]=p.glocken;
+    [`Die ${w}glocke läutet als erste.`,`Die ${z}glocke läutet direkt nach der ${y}glocke.`,`Die ${x_}glocke läutet nicht als letzte.`].forEach(t=>{const li=document.createElement("li");li.textContent=t;$("clues").append(li);});
+    show(1);
+};
+$("f").onsubmit=e=>{
+  e.preventDefault();
+  const v=$("a").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(v===(stage===1?P.wort:P.zeit)){ show(stage+1); $("msg").textContent="Richtig! Ein Band ist gelöst."; }
+  else $("msg").textContent="Noch nicht ganz. Versuch es noch einmal.";
+};
+$("hint").onclick=()=>{
+  $("msg").textContent=[`Tipp: Aus ${shift(P.wort)[0]} wird ${P.wort[0]}.`,"Tipp: Spiegle das Bild in Gedanken: Links und rechts sind vertauscht.",`Tipp: Die ${P.glocken[2]}- und die ${P.glocken[3]}glocke gehören zusammen.`][stage-1];
+};
+const c=$("snow"),x=c.getContext("2d");
+const flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2,v:.0004+Math.random()*.0009}));
+(function fall(){
+  if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight;}
+  x.clearRect(0,0,c.width,c.height); x.fillStyle="#ffffffaa";
+  flakes.forEach(f=>{f.y=(f.y+f.v)%1;x.beginPath();x.arc(f.x*c.width,f.y*c.height,f.r,0,7);x.fill();});
+  requestAnimationFrame(fall);
+})();
+</script>
+</body>
+</html>
