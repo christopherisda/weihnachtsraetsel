@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Das Weihnachtsrätsel</title>
-<meta name="claude:search" content="Weihnachtliches Escape-Room-Rätsel für sechs Personen in drei Stufen: verschlüsselter Zettel, Turmuhr und Glocken. Ein Geschenk zeigt den Fortschritt.">
+<meta name="claude:search" content="Weihnachtliches Escape-Room-Rätsel für sechs Personen in drei Stufen: Wunschzettel, Kirchturmuhr und Glocken. Ein Geschenk zeigt den Fortschritt.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lora&display=swap">
 <style>
@@ -64,10 +64,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <canvas id="snow" aria-hidden="true"></canvas>
 <button id="intro"><svg viewBox="0 0 160 130" aria-hidden="true">
 <rect x="30" y="55" width="100" height="70" rx="4" fill="#b3262e"/><rect x="72" y="55" width="16" height="70" fill="#f0c55c"/>
+<rect x="30" y="86" width="100" height="13" fill="#f0c55c"/>
 <circle class="light" cx="80" cy="60" r="22" fill="#fff3c4"/>
 <g class="top"><rect x="22" y="38" width="116" height="22" rx="4" fill="#cf333c"/><rect x="72" y="38" width="16" height="22" fill="#f0c55c"/><path d="M80 38C55 5 35 30 80 38C125 30 105 5 80 38Z" fill="none" stroke="#f0c55c" stroke-width="7"/></g>
 </svg><span>Tippe zum Öffnen</span></button>
-<div id="ver" style="position:fixed;left:0;right:0;bottom:0;z-index:30;text-align:center;font:12px/1 sans-serif;color:#f4f7fb99;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));pointer-events:none">Version 6</div>
+<div id="ver" style="position:fixed;left:0;right:0;bottom:0;z-index:30;text-align:center;font:12px/1 sans-serif;color:#f4f7fb99;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));pointer-events:none">Version 7</div>
 <main inert>
 <h1>Das Weihnachtsrätsel</h1>
 <svg class="gift" id="gift" viewBox="0 0 160 130" role="img" aria-label="Geschenk mit drei Bändern">
@@ -80,10 +81,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 </svg>
 <div class="stars" aria-label="Fortschritt"><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.8.8-5.8 5.2 1.6 7.7L12 17.8 5.2 21.7l1.6-7.7L1 8.8 8.8 8z"/></svg></div>
 <div class="stage" id="start"><p>Hinter diesem Geschenk warten drei Rätsel. An welchem Tag im Monat hast du Geburtstag?</p><form id="who"><input id="day" inputmode="numeric" maxlength="2" placeholder="TT" autocomplete="off" aria-label="Geburtstag, nur der Tag"><button class="act">Los geht’s</button></form></div>
-<div class="stage" id="s1" hidden><p><strong>Erstes Band: der Zettel des Nachtwächters</strong></p>
-<div class="note"><div class="code" id="code"></div><p>„Meine Buchstaben sind vorausgeeilt. Schicke jeden so viele Schritte im Alphabet zurück, wie ein Dreirad Räder hat.“</p></div></div>
-<div class="stage" id="s2" hidden><p><strong>Zweites Band: die stehengebliebene Uhr</strong></p>
-<p>Die Turmuhr blieb am Nachmittag stehen. Du siehst sie nur im Spiegelbild einer Christbaumkugel. Wie spät ist es wirklich? Gib vier Ziffern im 24-Stunden-Format ein.</p>
+<div class="stage" id="s1" hidden><p><strong>Erstes Band: der Wunschzettel</strong></p>
+<div class="note"><div class="code" id="code"></div><p>„Das Christkind hat in Eile geschrieben: Alle Buchstaben sind drei Schritte vorausgeeilt. Schicke jeden so viele Schritte im Alphabet zurück, wie ein Dreirad Räder hat.“</p></div></div>
+<div class="stage" id="s2" hidden><p><strong>Zweites Band: die Kirchturmuhr</strong></p>
+<p>Die Kirchturmuhr blieb am Nachmittag stehen. Du siehst sie nur im Spiegelbild einer Christbaumkugel. Wie spät ist es wirklich? Gib vier Ziffern im 24-Stunden-Format ein.</p>
 <svg class="clock" id="clock" viewBox="0 0 100 100" role="img"></svg></div>
 <form id="f" hidden><input id="a" autocomplete="off" spellcheck="false" aria-label="Deine Lösung"><button class="act">Lösen</button></form>
 <div class="stage" id="s3" hidden><p><strong>Drittes Band: das Glockenspiel</strong></p><p>Läute die vier Glocken in der richtigen Reihenfolge.</p>
@@ -97,7 +98,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 // HIER eintragen: Geburtstag (nur der Tag), Gruß und Geschenklink je Person.
 // wort = Lösung Stufe 1, zeit = Uhrzeit Stufe 2, glocken = Reihenfolge Stufe 3
 const GRUSS = "Schön, dass es dich gibt. Hier kommst du deinem Geschenk einen Schritt näher.";
-const LINK = "https://example.com";
+const LINK = "https://terminplaner.thueringen.de/gvGBMpjPBaWq8SGt";
 const PERSONEN = [
   {tag:3, wort:"STERN", zeit:"1445", glocken:["Eisen","Kupfer","Silber","Gold"], gruss:GRUSS, link:LINK},
   {tag:5, wort:"KERZE", zeit:"1415", glocken:["Gold","Eisen","Kupfer","Silber"], gruss:GRUSS, link:LINK},
@@ -160,7 +161,7 @@ $("who").onsubmit=e=>{
   const d=Number($("day").value), p=PERSONEN.find(x=>x.tag===d)||(d>=1&&d<=31?STANDARD:null);
   if(!p){ $("msg").textContent="Diesen Tag kenne ich nicht. Gib nur den Tag ein, zum Beispiel 09."; return; }
     P=p; $("code").textContent=shift(p.wort); $("clock").innerHTML=clock(p.zeit);
-    $("clock").setAttribute("aria-label","Gespiegelte Turmuhr ohne Ziffern");
+    $("clock").setAttribute("aria-label","Gespiegelte Kirchturmuhr ohne Ziffern");
     const [w,x_,y,z]=p.glocken;
     [`Die ${w}glocke läutet als erste.`,`Die ${z}glocke läutet direkt nach der ${y}glocke.`,`Die ${x_}glocke läutet nicht als letzte.`].forEach(t=>{const li=document.createElement("li");li.textContent=t;$("clues").append(li);});
     show(1);
