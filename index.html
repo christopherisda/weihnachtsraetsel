@@ -57,18 +57,37 @@ input{background:var(--night);color:var(--snow);border:1px solid var(--gold);tex
 .trees{width:100%;display:block}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 @media(prefers-reduced-motion:reduce){canvas{display:none}.bells .ring svg{animation:none}.lid{transition:none}}
+#lock{position:fixed;inset:0;z-index:25;display:grid;place-content:center;justify-items:center;gap:1.2rem;padding:16px;background:radial-gradient(circle,#1f3d63,#0d1b33 75%);color:#f4f7fb;text-align:center;transition:opacity .6s 1.3s}
+#lock p{margin:0;max-width:22rem}
+.lockbox{position:relative;width:min(88vw,62vh,28rem);aspect-ratio:1}
+.lockbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial{position:absolute;width:22%;aspect-ratio:1;background:#f4f7fb;color:#0d1b33;border:3px solid #f0c55c;border-radius:14px;overflow:hidden;cursor:pointer;padding:0;font:700 clamp(1.8rem,9vw,3rem) Lora,Georgia,serif;transition:opacity .4s}
+.dial span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.dial:nth-of-type(1){top:0;left:0}.dial:nth-of-type(2){top:0;right:0}.dial:nth-of-type(3){bottom:0;left:0}.dial:nth-of-type(4){bottom:0;right:0}
+#chains,#shackle{transition:transform 1s .5s ease-in,opacity .8s .7s}
+#shackle{transition:transform .5s;transform-origin:59px 46px}
+#lock.open #shackle{transform:translateY(-7px) rotate(-25deg)}
+#lock.open #chains{transform:translateY(130px);opacity:0}
+#lock.open .dial{opacity:0}
+#lock.open{opacity:0;pointer-events:none}
+#pad.shake{animation:s .4s}
+@keyframes s{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){#lock,#chains,#shackle{transition:none}#pad.shake{animation:none}}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
-<button id="intro"><svg viewBox="0 0 160 130" aria-hidden="true">
+<div id="lock"><p>Vier Ziffern halten die Ketten zusammen. Tippe auf die Felder, bis die Kombination stimmt.</p>
+<div class="lockbox"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="chains"></g><g id="pad"><path id="shackle" d="M41 46V38a9 9 0 0 1 18 0V46" fill="none" stroke="#cfd8e3" stroke-width="4.5"/><rect x="34" y="44" width="32" height="26" rx="4" fill="#f0c55c"/><circle cx="50" cy="55" r="3.2" fill="#0d1b33"/><rect x="48.7" y="55" width="2.6" height="8" fill="#0d1b33"/></g></svg>
+<button class="dial" aria-label="Ziffer oben links, 0"><span>0</span></button><button class="dial" aria-label="Ziffer oben rechts, 0"><span>0</span></button><button class="dial" aria-label="Ziffer unten links, 0"><span>0</span></button><button class="dial" aria-label="Ziffer unten rechts, 0"><span>0</span></button></div></div>
+<button id="intro" inert><svg viewBox="0 0 160 130" aria-hidden="true">
 <rect x="30" y="55" width="100" height="70" rx="4" fill="#b3262e"/><rect x="72" y="55" width="16" height="70" fill="#f0c55c"/>
 <rect x="30" y="86" width="100" height="13" fill="#f0c55c"/>
 <circle class="light" cx="80" cy="60" r="22" fill="#fff3c4"/>
 <g class="top"><rect x="22" y="38" width="116" height="22" rx="4" fill="#cf333c"/><rect x="72" y="38" width="16" height="22" fill="#f0c55c"/><path d="M80 38C55 5 35 30 80 38C125 30 105 5 80 38Z" fill="none" stroke="#f0c55c" stroke-width="7"/></g>
 </svg><span>Tippe zum Öffnen</span></button>
-<div id="ver" style="position:fixed;left:0;right:0;bottom:0;z-index:30;text-align:center;font:12px/1 sans-serif;color:#f4f7fb99;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));pointer-events:none">Version 7</div>
+<div id="ver" style="position:fixed;left:0;right:0;bottom:0;z-index:30;text-align:center;font:12px/1 sans-serif;color:#f4f7fb99;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));pointer-events:none">Version 9</div>
 <main inert>
 <h1>Das Weihnachtsrätsel</h1>
 <svg class="gift" id="gift" viewBox="0 0 160 130" role="img" aria-label="Geschenk mit drei Bändern">
@@ -181,6 +200,37 @@ $("intro").onclick=()=>{
   const fast=matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(()=>{$("intro").remove(); document.querySelector("main").inert=false;},fast?0:2300);
 };
+// Kombination: oben links, oben rechts, unten links, unten rechts
+const LOCK = [1,4,3,2];
+const vals=[0,0,0,0], touched=[0,0,0,0], NAMES=["oben links","oben rechts","unten links","unten rechts"];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function chains(){
+  const g=$("chains"); let h="";
+  [[11,11,89,89],[89,11,11,89]].forEach(([x1,y1,x2,y2])=>{
+    const a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, n=13;
+    for(let i=0;i<n;i++){const t=i/(n-1),x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;
+      h+=`<ellipse cx="${x}" cy="${y}" rx="${i%2?2.6:5.2}" ry="2.8" transform="rotate(${a} ${x} ${y})" fill="none" stroke="#b9c2cf" stroke-width="2.2"/>`;}
+  });
+  g.innerHTML=h;
+})();
+document.querySelectorAll(".dial").forEach((b,i)=>{
+  b.onclick=()=>{
+    vals[i]=(vals[i]+1)%5; touched[i]=1;
+    const old=b.lastElementChild, nw=document.createElement("span"), d=still?0:220;
+    nw.textContent=vals[i]; b.append(nw);
+    old.animate([{transform:"translateY(0)"},{transform:"translateY(-100%)"}],{duration:d}).onfinish=()=>old.remove();
+    nw.animate([{transform:"translateY(100%)"},{transform:"translateY(0)"}],{duration:d});
+    b.setAttribute("aria-label",`Ziffer ${NAMES[i]}, ${vals[i]}`);
+    if(vals.join()===LOCK.join()){
+      document.querySelectorAll(".dial").forEach(x=>x.disabled=true);
+      [392,523,659].forEach((f,k)=>setTimeout(()=>sound(f),k*160));
+      $("lock").classList.add("open");
+      setTimeout(()=>{$("lock").remove(); $("intro").removeAttribute("inert");},still?0:2000);
+    } else if(touched.every(Boolean)){
+      $("pad").classList.remove("shake"); void $("pad").getBoundingClientRect(); $("pad").classList.add("shake");
+    }
+  };
+});
 const c=$("snow"),x=c.getContext("2d");
 const flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2,v:.0004+Math.random()*.0009}));
 (function fall(){
